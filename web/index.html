@@ -26,7 +26,11 @@
   <input id="search" type="search" list="names" placeholder="Find a satellite or number" aria-label="Find a satellite">
   <datalist id="names"></datalist>
   <div id="legend" role="group" aria-label="Show by observed orbit control"></div>
-  <label><input type="checkbox" id="payloads" checked> Payloads only</label>
+  <label>Show <select id="scope">
+    <option value="active">Active satellites</option>
+    <option value="payloads">All satellites</option>
+    <option value="all">Everything, with debris</option>
+  </select></label>
   <label><input type="checkbox" id="flagged"> Flagged only</label>
 </div>
 <main>

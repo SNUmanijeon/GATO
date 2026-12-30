@@ -21,6 +21,7 @@ nav i{font-style:normal;color:var(--flag);font-variant-numeric:tabular-nums}
 #filters{display:flex;gap:8px 18px;align-items:center;padding:8px 16px;flex-wrap:wrap;font-size:14px}
 #filters label{display:flex;gap:6px;align-items:center;color:var(--ink2)}
 #search{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 10px;width:230px}
+#scope{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 8px}
 #legend{display:flex;gap:6px;flex-wrap:wrap}
 #legend button{display:flex;align-items:center;gap:7px;background:none;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
 #legend button[aria-pressed=false]{opacity:.45;text-decoration:line-through}

@@ -43,7 +43,7 @@ let sort = ["name", 1];
 export function list(app, box) {
   const cols = [["name", "Satellite"], ["id", "Number"], ["owner", "Owner"], ["declared", "Declared"], ["cls", "Observed"], ["lon", "Longitude"], ["drift", "Drift, °/day"], ["inc", "Inclination, °"], ["alt", "Altitude vs GEO, km"]];
   const rows = app.db.sats.filter(app.visible).sort((a, b) => (a[sort[0]] > b[sort[0]] ? 1 : a[sort[0]] < b[sort[0]] ? -1 : 0) * sort[1]);
-  box.replaceChildren(el("h1", {}, "Catalogue"), el("p", {}, `${rows.length} objects match the filters above.`),
+  box.replaceChildren(el("h1", {}, "Catalogue"), el("p", {}, `${rows.length} objects match the filters above. The list starts with satellites declared active; use Show to include retired satellites and debris.`),
     el("div", { class: "scroll" }, el("table", {}, el("thead", {}, el("tr", {}, cols.map(([k, h]) => el("th", { "aria-sort": sort[0] === k ? (sort[1] > 0 ? "ascending" : "descending") : "none" }, el("button", { onclick: () => { sort = [k, sort[0] === k ? -sort[1] : 1]; list(app, box); } }, h + (sort[0] === k ? (sort[1] > 0 ? " ↑" : " ↓") : "")))))),
       el("tbody", {}, rows.map(s => el("tr", {}, el("td", {}, el("button", { class: "link", onclick: () => app.select(s.id) }, s.name)), el("td", {}, `${s.id}`), el("td", {}, s.owner), el("td", {}, { active: "Active", inactive: "Inactive", unknown: "Not given" }[s.declared]),
         el("td", {}, mark(s.control, flagged(s)), CLASS[s.cls]), el("td", {}, fmtLon(s.lon)), el("td", {}, signed(s.drift, 3)), el("td", {}, s.inc.toFixed(2)), el("td", {}, signed(s.alt, 0))))))));
@@ -58,6 +58,8 @@ export function about(app, box) {
     el("p", {}, "Orbits are downloaded about every six hours. Positions on screen are predictions from those orbits that move in real time. Nobody is tracking the satellites live here."),
     el("h2", {}, "What the classes mean"),
     el("ul", {}, li("Station-kept: longitude and inclination are both held."), li("Inclined, controlled: longitude is held while inclination is left to grow, often to save fuel."), li("Relocating: drifting after a detected manoeuvre."), li("Librating: swinging about 75.1° E or 104.9° W with no manoeuvre."), li("Drifting: circling the belt with no manoeuvre."), li("Graveyard: at least 235 km above the belt on average."), li("Unknown: the evidence does not support a decision.")),
+    el("h2", {}, "Which objects are shown"),
+    el("p", {}, "The map, globe and catalogue start with satellites declared active in SATCAT, plus any flagged satellite. Retired satellites, those with no declared status, and debris are still tracked and checked for approaches. Use Show to see them."),
     el("h2", {}, "What it cannot tell you"),
     el("ul", {}, li("Orbit control is not payload health. A satellite can hold station with a dead payload."), li("Public orbits at this altitude are wrong by a few kilometres to tens of kilometres, so distances under 10 km are never shown."), li("Small electric-propulsion burns often go undetected."), li("Classified satellites are missing, so counts by country would be biased. GATO publishes none."), li("The thresholds are starting values and have not been validated against an independent reference.")),
     el("h2", {}, "Sources"),

@@ -4,7 +4,9 @@ import { satPanel, pairPanel } from "./panel.js";
 import * as lists from "./lists.js";
 
 const $ = id => document.getElementById(id), show = new Set(Object.keys(CONTROL));
-const app = { time: Date.now(), selected: null, visible: s => show.has(s.control) && (!$("payloads").checked || s.isPayload) && (!$("flagged").checked || flagged(s)) };
+// "Active" is the declared status. Flagged satellites stay in view whatever they are declared.
+const inScope = s => ({ active: s.isPayload && (s.declared === "active" || flagged(s)), payloads: s.isPayload, all: true })[$("scope").value];
+const app = { time: Date.now(), selected: null, visible: s => s.id === app.selected || (inScope(s) && show.has(s.control) && (!$("flagged").checked || flagged(s))) };
 let view = "belt", belt, globe, live = true, playing = false, tick = null, dirty = true;
 const VIEWS = ["belt", "globe", "approaches", "status", "list", "about"], TEXT = { approaches: lists.approaches, status: lists.status, list: lists.list, about: lists.about };
 
@@ -56,12 +58,13 @@ function frame(now) {
 }
 
 function controls() {
-  const refresh = () => { dirty = true; if (view === "list") lists.list(app, $("v-list")); };
+  const counts = {};
+  const refresh = () => { for (const k in counts) counts[k].textContent = app.db.sats.filter(s => inScope(s) && s.control === k).length; dirty = true; if (view === "list") lists.list(app, $("v-list")); };
   for (const k of Object.keys(CONTROL)) {
-    const b = el("button", { "aria-pressed": "true", onclick: () => { show.has(k) ? show.delete(k) : show.add(k); b.setAttribute("aria-pressed", show.has(k)); refresh(); } }, mark(k), CONTROL[k], el("small", {}, `${app.db.sats.filter(s => s.isPayload && s.control === k).length}`));
+    const b = el("button", { "aria-pressed": "true", onclick: () => { show.has(k) ? show.delete(k) : show.add(k); b.setAttribute("aria-pressed", show.has(k)); refresh(); } }, mark(k), CONTROL[k], counts[k] = el("small"));
     $("legend").append(b);
   }
-  $("payloads").onchange = $("flagged").onchange = refresh;
+  $("scope").onchange = $("flagged").onchange = refresh; refresh();
   $("names").append(...app.db.sats.map(s => el("option", { value: s.name }, `${s.id}`)));
   $("search").onchange = e => { const q = e.target.value.trim().toLowerCase(); if (!q) return; const s = app.db.sats.find(s => s.name.toLowerCase() === q || `${s.id}` === q) || app.db.sats.find(s => s.name.toLowerCase().includes(q));
     if (s) { app.select(s.id); app.focus(s); } e.target.setCustomValidity(s ? "" : "No satellite matches"); e.target.reportValidity(); };
