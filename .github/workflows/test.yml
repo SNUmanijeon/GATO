@@ -1,0 +1,18 @@
+name: Test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install -e ".[dev]"
+      - run: ruff check src tests
+      - run: python -m sgp4.tests   # the official SGP4 verification cases
+      - run: pytest -q
+      - run: node --experimental-default-type=module tests/interpolation.mjs

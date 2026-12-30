@@ -1,0 +1,60 @@
+# Fetch, classify, screen, save state to the `data` branch, publish the page.
+# Schedules and Pages work only from the default branch.
+name: Update
+on:
+  schedule:
+    - cron: "17 1,7,13,19 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write     # commit derived state to the `data` branch
+  pages: write
+  id-token: write
+concurrency: celestrak
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      ARCHIVE_REPO: ${{ vars.ARCHIVE_REPO }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Open the data branch
+        run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null; then
+            git fetch --depth=1 origin data
+            git worktree add data -B data FETCH_HEAD
+          else
+            git worktree add --orphan -b data data
+          fi
+      - name: Open the private archive (optional)
+        if: env.ARCHIVE_REPO != ''
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ vars.ARCHIVE_REPO }}
+          token: ${{ secrets.ARCHIVE_TOKEN }}
+          path: raw
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: pyproject.toml }
+      - run: pip install -e .
+      - run: gato update --data data --site site ${ARCHIVE_REPO:+--raw raw}
+      # Runs after a failure too: a status snapshot and the time of the last download must survive.
+      - name: Save state
+        if: always()
+        run: |
+          for d in data raw; do
+            [ -e "$d/.git" ] || continue
+            git -C "$d" add -A
+            git -C "$d" diff --cached --quiet && continue
+            git -C "$d" -c user.name="github-actions[bot]" \
+              -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+              commit -qm "Update $(date -u +%Y-%m-%dT%H:%MZ)"
+            if [ "$d" = data ]; then git -C data push -q origin data; else git -C raw push -q; fi
+          done
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with: { path: site }
+      - id: deploy
+        uses: actions/deploy-pages@v5

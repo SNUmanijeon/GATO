@@ -1,0 +1,64 @@
+# Every tunable number in GATO. Starting values from general GEO dynamics, NOT validated results.
+# Bump `version` whenever a value changes: each logged alert records the version that produced it.
+version: "2026-12-30.1"
+
+belt:                          # which objects count as geosynchronous
+  mean_motion: [0.9, 1.1]      # rev/day
+  max_eccentricity: 0.2
+  max_inclination_deg: 70
+
+fetch:
+  min_interval_hours: 2        # CelesTrak's limit for the same file
+  min_rows: 500                # refuse an implausibly short catalogue
+  max_drop_fraction: 0.2       # refuse a catalogue that shrank more than this since the last run
+
+history:
+  window_days: 180             # loaded for classification and plots
+  outlier_drift_deg_day: 0.03  # one element set disagreeing with both neighbours by this much...
+  outlier_inclination_deg: 0.06
+  outlier_max_gap_days: 10     # ...while the neighbours are at most this far apart
+
+manoeuvre:
+  drift_step_deg_day: 0.015    # east-west, beyond natural (triaxial) acceleration; about 0.04 m/s
+  inclination_step_deg: 0.02   # north-south; about 1 m/s
+  max_gap_days: 8              # do not compare element sets further apart than this
+  merge_days: 3
+
+classify:
+  stale_days: 14               # newest element set older than this -> unknown
+  min_span_days: 30            # shorter history -> "provisional" result from the latest element set
+  min_records: 10
+  hold_window_days: 30         # is longitude held over this recent window?
+  manoeuvre_window_days: 90
+  box_half_width_deg: 0.2      # longitude held within +/- this
+  controlled_inclination_deg: 0.2
+  relocating_drift_deg_day: 0.1
+  provisional_hold_drift_deg_day: 0.05
+  graveyard_offset_km: 235     # mean altitude above GEO
+  free_drift_factor: 2.0       # held if uncontrolled motion would have been this many times larger
+  new_launch_days: 180         # orbit raising and commissioning: do not flag mismatches
+
+screen:
+  step_minutes: 10
+  ahead_hours: 72
+  raise_km: 100                # level 1
+  clear_km: 150                # hysteresis: a level clears only beyond this
+  sustained_km: 50             # level 3 distance...
+  sustained_clear_km: 65
+  sustained_days: 7            # ...for this long
+  passing_drift_deg_day: 0.2   # relative drift above this is a pass, not an approach
+  approach_manoeuvre_days: 30  # a manoeuvre this recently before the encounter -> level 2
+  min_updates: 2               # element-set updates needed before a level is raised
+  encounter_gap_days: 3
+  learning_days: 14            # neighbours seen in the first days form the baseline, no warnings
+  baseline_days: 90
+  baseline_min_days: 7         # an earlier encounter this long makes the pair known neighbours
+  resolution_km: 10            # distances below this are never printed
+  # Publication policy (PLAN.md section 13): the highest level shown publicly before a person
+  # has reviewed the pair in config/reviewed_alerts.csv.
+  publish_max_level: 1
+
+export:
+  hours: 72
+  history_days: 180
+  stale_page_hours: 24

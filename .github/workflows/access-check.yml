@@ -1,0 +1,24 @@
+# Milestone 0 question: do the catalogues answer GitHub's servers?
+# Runs the whole pipeline once in a scratch folder and prints the counts. Publishes nothing.
+# Leave 2 h between runs: that is CelesTrak's limit.
+name: Access check
+on:
+  workflow_dispatch:
+  push:
+    paths: [".github/workflows/access-check.yml"]
+permissions:
+  contents: read
+concurrency: celestrak
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with: { python-version: "3.13" }
+      - run: pip install -e .
+      - run: gato update --data "$RUNNER_TEMP/data" --site "$RUNNER_TEMP/site"
+      - run: |
+          cat "$RUNNER_TEMP/site/data/meta.json"; echo
+          head -3 "$RUNNER_TEMP"/data/status/*/*.csv
+          du -sh "$RUNNER_TEMP/data" "$RUNNER_TEMP/site"

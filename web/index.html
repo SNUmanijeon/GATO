@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GATO: GEO Asset Tracker and Observer</title>
+<meta name="description" content="Every catalogued satellite in the geosynchronous belt: where it is, whether its orbit matches its declared status, and whether it has a new neighbour.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="#belt" aria-label="GATO home">
+    <img src="icon.svg" alt="" width="34" height="34">
+    <span><b>GATO</b><small>GEO Asset Tracker and Observer</small></span>
+  </a>
+  <nav id="tabs" aria-label="Views">
+    <a href="#belt">Belt</a><a href="#globe">Globe</a><a href="#approaches">Approaches <i id="n-app"></i></a>
+    <a href="#status">Status flags <i id="n-flag"></i></a><a href="#list">Catalogue</a><a href="#about">Method</a>
+  </nav>
+  <p id="asof" role="status">Loading…</p>
+</header>
+<div id="banners"></div>
+<div id="filters">
+  <input id="search" type="search" list="names" placeholder="Find a satellite or number" aria-label="Find a satellite">
+  <datalist id="names"></datalist>
+  <div id="legend" role="group" aria-label="Show by observed orbit control"></div>
+  <label><input type="checkbox" id="payloads" checked> Payloads only</label>
+  <label><input type="checkbox" id="flagged"> Flagged only</label>
+</div>
+<main>
+  <section id="v-belt" class="view plot">
+    <div class="viewbar"><span>Vertical axis</span>
+      <div class="seg" id="ymode"><button data-y="drift">Drift rate</button><button data-y="inc">Inclination</button><button data-y="lat">Latitude now</button></div>
+      <div class="seg"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button><button id="zreset">Whole belt</button></div>
+    </div>
+    <div class="canvas"><canvas id="belt" tabindex="0" aria-label="Longitude of every satellite against the chosen quantity. The Catalogue view has the same data as a table."></canvas></div>
+  </section>
+  <section id="v-globe" class="view plot"><div class="canvas" id="globe"></div></section>
+  <section id="v-approaches" class="view text"></section>
+  <section id="v-status" class="view text"></section>
+  <section id="v-list" class="view text"></section>
+  <section id="v-about" class="view text"></section>
+  <aside id="panel" hidden aria-label="Details"></aside>
+</main>
+<footer id="timebar">
+  <button id="live">Live</button>
+  <button id="play" aria-label="Play time forward">Play</button>
+  <input id="time" type="range" min="0" max="72" step="0.05" aria-label="Time within the 72-hour prediction">
+  <output id="clock"></output>
+</footer>
+<div id="tip" role="tooltip" hidden></div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
