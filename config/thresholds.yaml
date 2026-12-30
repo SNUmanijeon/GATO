@@ -1,6 +1,6 @@
 # Every tunable number in GATO. Starting values from general GEO dynamics, NOT validated results.
 # Bump `version` whenever a value changes: each logged alert records the version that produced it.
-version: "2026-12-30.1"
+version: "2026-12-30.2"
 
 belt:                          # which objects count as geosynchronous
   mean_motion: [0.9, 1.1]      # rev/day
@@ -36,6 +36,7 @@ classify:
   provisional_hold_drift_deg_day: 0.05
   graveyard_offset_km: 235     # mean altitude above GEO
   free_drift_factor: 2.0       # held if uncontrolled motion would have been this many times larger
+  igso_inclination_deg: 16     # retired satellites stay below this; above it, wide swings may be by design
   new_launch_days: 180         # orbit raising and commissioning: do not flag mismatches
 
 screen:

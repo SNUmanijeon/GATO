@@ -84,6 +84,10 @@ def observe(h, cfg, now_day):
     return out | {"cls": cls, "why": why}
 
 
+IGSO_NOTE = ("Orbit this inclined is a design choice (as for QZSS and BeiDou) with a wide longitude "
+             "range, so slow movement does not show loss of control")
+
+
 def _from_snapshot(c, lon, drift, inc):
     """What a single element set can support. Anything ambiguous stays unknown."""
     if abs(drift) <= c["provisional_hold_drift_deg_day"]:
@@ -97,6 +101,8 @@ def _from_snapshot(c, lon, drift, inc):
     if abs(drift) < c["relocating_drift_deg_day"]:
         return "unknown", "Slow drift: needs history"
     if is_trapped(lon, drift):
+        if inc > c["igso_inclination_deg"]:
+            return "unknown", IGSO_NOTE
         return "librating", f"Drift {drift:+.2f}°/day is within the libration range"
     return "drifting", f"Drift {drift:+.2f}°/day at inclination {inc:.1f}°"
 
@@ -136,6 +142,8 @@ def _from_history(h, man, c, lon, drift, inc):
     if low_inc:
         return "unknown", f"Drifting {drift:+.2f}°/day at low inclination; {n}"
     if is_trapped(lon, drift):
+        if inc > c["igso_inclination_deg"]:
+            return "unknown", IGSO_NOTE
         return "librating", f"Oscillating about a stable point, drift {drift:+.2f}°/day; {n}"
     return "drifting", f"Circulating at {drift:+.2f}°/day; {n}"
 

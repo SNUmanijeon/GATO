@@ -79,10 +79,11 @@ export function pairPanel(app, a, b) {
       s.append(svg("line", { x1: ox + c + v * k, x2: ox + c + v * k, y1: 10, y2: S - 10, stroke: v ? "#1f2b3f" : "#40506a" }), svg("line", { x1: ox + 10, x2: ox + S - 10, y1: c - v * k, y2: c - v * k, stroke: v ? "#1f2b3f" : "#40506a" }));
       if (v > 0) txt(`${v}`, ox + c + v * k, c + 13);
     }
-    s.append(svg("circle", { cx: ox + c, cy: c, r: Math.max(10 * k, 3), fill: "#e8edf5", "fill-opacity": .18, stroke: "#a3b0c4" }));
     s.append(svg("path", { d: "M" + tr.map(p => `${(ox + c + p[0] * k).toFixed(1)} ${(c - p[iy] * k).toFixed(1)}`).join("L"), fill: "none", stroke: COLOR.controlled, "stroke-width": 2 }));
     const dot = svg("circle", { r: 5, fill: "#fff", stroke: "#141d2c", "stroke-width": 2 }); s.append(dot); dots.push(() => { const p = offset(db, a, b, app.time); dot.setAttribute("cx", ox + c + p[0] * k); dot.setAttribute("cy", c - p[iy] * k); });
-    txt(up, ox + c, 8); txt(dn, ox + c, S + 2); txt("West", ox + 12, c - 5, "start"); txt("East, km", ox + S - 8, c - 5, "end");
+    // Opaque and on top: the path inside 10 km is not resolved, so it is not drawn.
+    s.append(svg("circle", { cx: ox + c, cy: c, r: Math.max(10 * k, 3), fill: "#3a475c", stroke: "#a3b0c4" }));
+    txt(up, ox + c, 8); txt(dn, ox + c, S + 2); txt("West", ox + 4, S + 2, "start"); txt("East, km", ox + S, S + 2, "end");
     return [el("h3", {}, title), s];
   };
   const kids = [
@@ -92,7 +93,7 @@ export function pairPanel(app, a, b) {
     rec ? el("dl", {}, ...[["Closest approach", dist(rec)], ["When", rec.t_min ? fmtTime(rec.t_min) : "Not resolved"], ["Together since", rec.known && rec.since <= db.meta.started ? "Before GATO started" : fmtDate(rec.since)], ["Assessment", rec.expected || rec.reason]].flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]))
       : el("p", {}, "This pair stays more than 100 km apart in the current prediction."),
     ...(ok ? [...plot(2, "Seen from above the north pole", "Higher", "Lower"), ...plot(1, "Seen from Earth", "North", "South")] : [el("p", {}, "No prediction is available for this pair.")]),
-    el("p", { class: "sub" }, `${a.name} is at the centre; the shaded circle is 10 km, below which public orbits do not resolve distance. Position errors can be several kilometres to tens of kilometres.`),
+    el("p", { class: "sub" }, `${a.name} is at the centre; the grey disc covers 10 km, inside which public orbits do not resolve distance. Position errors can be several kilometres to tens of kilometres.`),
     el("p", {}, el("button", { class: "link", onclick: () => app.select(a.id) }, a.name), " · ", el("button", { class: "link", onclick: () => app.select(b.id) }, b.name)),
   ];
   return { kids, tick: () => ok && dots.forEach(f => f()) };

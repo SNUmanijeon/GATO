@@ -68,6 +68,11 @@ def test_stale_and_ambiguous_objects_stay_unknown(cfg):
     assert observe(series(inc=5, lon=75.1), cfg)["cls"] == "unknown"
 
 
+def test_highly_inclined_design_orbits_are_not_called_librating(cfg):
+    for days in (1, 60):
+        assert observe(series(days, drift=-0.11, inc=40, lon=134.6), cfg)["cls"] == "unknown"
+
+
 def test_short_history_gives_only_a_provisional_flag(cfg):
     cat = {"type": "PAY", "status": "+", "launch": "2005-01-01"}
     obs = observe(series(1, drift=2.0, inc=9), cfg)
