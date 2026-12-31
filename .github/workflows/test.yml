@@ -15,4 +15,4 @@ jobs:
       - run: ruff check src tests
       - run: python -m sgp4.tests   # the official SGP4 verification cases
       - run: pytest -q
-      - run: node --experimental-default-type=module tests/interpolation.mjs
+      - run: node tests/interpolation.mjs
