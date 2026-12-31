@@ -41,7 +41,12 @@
     </div>
     <div class="canvas"><canvas id="belt" tabindex="0" aria-label="Longitude of every satellite against the chosen quantity. The Catalogue view has the same data as a table."></canvas></div>
   </section>
-  <section id="v-globe" class="view plot"><div class="canvas" id="globe"></div></section>
+  <section id="v-globe" class="view plot">
+    <div class="viewbar"><label><input type="checkbox" id="sky-grid" checked> Equatorial grid</label><label><input type="checkbox" id="sky-stars" checked> Stars</label>
+      <span>Turn to</span><div class="seg"><button id="face-sun">Sun</button><button id="face-moon">Moon</button></div>
+    </div>
+    <div class="canvas" id="globe"></div>
+  </section>
   <section id="v-approaches" class="view text"></section>
   <section id="v-status" class="view text"></section>
   <section id="v-list" class="view text"></section>

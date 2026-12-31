@@ -16,3 +16,4 @@ jobs:
       - run: python -m sgp4.tests   # the official SGP4 verification cases
       - run: pytest -q
       - run: node tests/interpolation.mjs
+      - run: node tests/geo.mjs
